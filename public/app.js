@@ -169,7 +169,11 @@ function resetForm() {
   $('details').hidden = $('done').hidden = true;
 }
 
-$('camera').onchange = $('gallery').onchange = async (ev) => {
+// Le sélecteur de photos d'Android retire souvent le GPS, le sélecteur de fichiers beaucoup moins.
+$('fileLabel').hidden = $('fileHelp').hidden = !/Android/i.test(navigator.userAgent);
+
+$('camera').onchange = $('gallery').onchange = $('file').onchange = async (ev) => {
+  const fresh = ev.target.id === 'camera';
   const file = ev.target.files[0];
   if (!file) return;
   let image, gps;
@@ -187,7 +191,7 @@ $('camera').onchange = $('gallery').onchange = async (ev) => {
   $('pick').hidden = true;
   $('details').hidden = false;
   $('add').scrollTop = 0;
-  setupPicker(gps);
+  setupPicker(gps, fresh);
 };
 function redraw() {
   ctx.fillStyle = '#fff';
@@ -223,8 +227,8 @@ function blot(ev) {
 }
 canvas.onpointerdown = canvas.onpointermove = blot;
 
-// Position : GPS de la photo, sinon téléphone, sinon à la main.
-function setupPicker(gps) {
+// Position : GPS de la photo, sinon téléphone si elle vient d'être prise, sinon à la main.
+function setupPicker(gps, fresh) {
   if (!pickMap) {
     pickMap = L.map('pickMap', { worldCopyJump: true });
     tiles().addTo(pickMap);
@@ -236,7 +240,11 @@ function setupPicker(gps) {
   if (gps) {
     pickMap.setView(gps, 17, { animate: false });
     placed('Position trouvée dans la photo. Déplace la carte pour corriger.');
-  } else locateMe();
+  } else if (fresh) locateMe();
+  else {
+    zoomMore();
+    $('where').textContent = 'Pas de position dans cette photo. ' + $('where').textContent;
+  }
 }
 function placed(text) { located = true; $('where').textContent = text; $('error').textContent = ''; }
 function zoomMore() {

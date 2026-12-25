@@ -1,8 +1,8 @@
-// Lit la position GPS dans l'EXIF d'un JPEG. Renvoie { lat, lng } ou null.
+// Lit la position GPS dans l'EXIF d'un JPEG ou d'un HEIC. Renvoie { lat, lng } ou null.
 export function readGps(buffer) {
   try {
     const v = new DataView(buffer);
-    if (v.getUint16(0) !== 0xffd8) return null;
+    if (v.getUint16(0) !== 0xffd8) return scan(v);
     let i = 2;
     while (i + 4 < v.byteLength) {
       const marker = v.getUint16(i);
@@ -11,6 +11,17 @@ export function readGps(buffer) {
       i += 2 + v.getUint16(i + 2);
     }
   } catch { /* EXIF abîmé : on fait sans */ }
+  return null;
+}
+
+// HEIC et autres conteneurs : cherche « Exif\0\0 » suivi d'un en-tête TIFF.
+function scan(v) {
+  const bytes = new Uint8Array(v.buffer);
+  for (let i = bytes.indexOf(0x45); i >= 0 && i + 14 < bytes.length; i = bytes.indexOf(0x45, i + 1)) {
+    if (v.getUint32(i) !== 0x45786966 || v.getUint16(i + 4) !== 0) continue;
+    const tiff = v.getUint32(i + 6);
+    if (tiff === 0x49492a00 || tiff === 0x4d4d002a) return parseTiff(v, i + 6);
+  }
   return null;
 }
 

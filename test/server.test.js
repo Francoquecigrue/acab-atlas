@@ -60,6 +60,15 @@ test('lecture du GPS dans la photo', () => {
   assert.ok(Math.abs(g.lng + 2.35) < 1e-5);
 });
 
+test('lecture du GPS dans un HEIC, et absence de GPS', () => {
+  const heic = Buffer.concat([Buffer.from('\0\0\0\x18ftypheic....Exif....E'), Buffer.from([0, 0, 0, 6]), exif(), Buffer.alloc(50)]);
+  const g = readGps(new Uint8Array(heic).buffer);
+  assert.ok(Math.abs(g.lat - 48.858333) < 1e-5);
+  assert.ok(Math.abs(g.lng + 2.35) < 1e-5);
+  assert.equal(readGps(new Uint8Array(500).fill(0x45).buffer), null);
+  assert.equal(readGps(new ArrayBuffer(0)), null);
+});
+
 test('ajout, validation, publication, signalement', async () => {
   const { id } = await add('a');
   assert.equal((await list()).length, 0);
