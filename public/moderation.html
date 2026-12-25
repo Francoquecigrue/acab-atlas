@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Modération de l'atlas</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="mod">
+<header><h1>Modération</h1><p id="status" role="status"></p><a href="/">Voir la carte</a></header>
+<main>
+  <form id="login">
+    <label for="password" class="field">Mot de passe de modération</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button class="main">Entrer</button>
+  </form>
+  <div id="queue"></div>
+</main>
+<script type="module" src="/moderation.js"></script>
+</body>
+</html>

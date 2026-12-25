@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atlas ACAB</title>
+<meta name="description" content="La carte mondiale et participative des tags et autocollants ACAB.">
+<meta name="theme-color" content="#ff4f9a">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Atlas ACAB</h1>
+  <p id="count" role="status">Chargement de la carte…</p>
+  <button id="openAbout" class="plain">À propos</button>
+</header>
+
+<main>
+  <div id="map" aria-label="Carte mondiale des ACAB"></div>
+
+  <div class="tools">
+    <label for="filter" class="sr">Filtrer par type</label>
+    <select id="filter">
+      <option value="">Tous les types</option>
+      <option value="tag">Tags</option>
+      <option value="autocollant">Autocollants</option>
+      <option value="pochoir">Pochoirs</option>
+      <option value="affiche">Affiches</option>
+      <option value="autre">Autres</option>
+    </select>
+    <button id="locate" class="white">Autour de moi</button>
+  </div>
+
+  <div id="empty" hidden>
+    <strong>La carte est encore vide.</strong>
+    <span>Ajoute le premier ACAB.</span>
+  </div>
+
+  <button id="openAdd" class="main">J'en ai trouvé un</button>
+</main>
+
+<!-- Ajout -->
+<dialog id="add" aria-labelledby="addTitle">
+  <form id="form" novalidate>
+    <div class="bar"><h2 id="addTitle">Ajouter un ACAB</h2><button type="button" class="plain" data-close>Fermer</button></div>
+
+    <div id="pick">
+      <label class="big" for="camera">Prendre une photo<input id="camera" type="file" accept="image/*" capture="environment"></label>
+      <label class="big alt" for="gallery">Choisir une photo<input id="gallery" type="file" accept="image/*"></label>
+      <p>Cadre le mur, pas les gens. Les métadonnées de la photo sont supprimées avant l'envoi.</p>
+    </div>
+
+    <div id="details" hidden>
+      <canvas id="photo" aria-label="Aperçu de la photo"></canvas>
+      <div class="row">
+        <button type="button" id="mask" class="white" aria-pressed="false">Masquer un visage</button>
+        <button type="button" id="unmask" class="white" hidden>Annuler le masquage</button>
+        <button type="button" id="retake" class="white">Changer de photo</button>
+      </div>
+      <p id="maskHelp" hidden>Passe le doigt sur les visages et les plaques à masquer.</p>
+
+      <h3>Où est-il ?</h3>
+      <p id="where" role="status"></p>
+      <div class="picker"><div id="pickMap"></div><i aria-hidden="true"></i></div>
+      <button type="button" id="here" class="white">Utiliser ma position</button>
+
+      <fieldset>
+        <legend>C'est quoi ?</legend>
+        <div class="chips">
+          <label><input type="radio" name="type" value="tag" checked><span>Tag</span></label>
+          <label><input type="radio" name="type" value="autocollant"><span>Autocollant</span></label>
+          <label><input type="radio" name="type" value="pochoir"><span>Pochoir</span></label>
+          <label><input type="radio" name="type" value="affiche"><span>Affiche</span></label>
+          <label><input type="radio" name="type" value="autre"><span>Autre</span></label>
+        </div>
+      </fieldset>
+
+      <label for="note" class="field">Un détail à ajouter ? (facultatif)</label>
+      <input id="note" maxlength="140" autocomplete="off" placeholder="Sous le pont, côté canal">
+
+      <p id="error" role="alert"></p>
+      <button id="submit" class="main">Envoyer</button>
+    </div>
+  </form>
+
+  <div id="done" hidden>
+    <h2>Bien vu !</h2>
+    <p>Ton ACAB apparaîtra sur la carte dès qu'il aura été validé par la modération.</p>
+    <button class="main" data-close>Retour à la carte</button>
+    <button class="plain" id="undo">Annuler cet envoi</button>
+  </div>
+</dialog>
+
+<!-- Fiche(s) -->
+<dialog id="view" aria-labelledby="viewTitle">
+  <div class="bar"><h2 id="viewTitle"></h2><button class="plain" data-close>Fermer</button></div>
+  <div id="cards"></div>
+</dialog>
+
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="bar"><h2 id="aboutTitle">À propos</h2><button class="plain" data-close>Fermer</button></div>
+  <p>Une carte participative des ACAB croisés dans les rues du monde entier : tags, autocollants, pochoirs, affiches.</p>
+  <h3>Ce qui est publié</h3>
+  <p>La photo, le lieu à une dizaine de mètres près, le type, ta remarque et le jour de l'ajout.</p>
+  <h3>Ce qui n'est pas gardé</h3>
+  <p>Pas de compte. L'application n'enregistre ni ton adresse IP, ni les métadonnées de ta photo. Le fond de carte vient d'OpenStreetMap et le code de la carte d'unpkg : ces deux services voient passer ton adresse IP, comme tout site que tu visites.</p>
+  <h3>Avant d'envoyer</h3>
+  <p>Photographie ce qui existe déjà. Évite les visages, les plaques et les intérieurs, et n'ajoute rien qui permette d'identifier la personne qui l'a posé.</p>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
