@@ -25,3 +25,7 @@ Il faut un hébergeur Node avec un disque persistant et le HTTPS : sans HTTPS, l
 Vérifier aussi que les journaux du proxy ou de l'hébergeur ne gardent pas les adresses IP plus que nécessaire.
 Les tuiles d'openstreetmap.org conviennent à un trafic modéré ; au-delà, prendre un fournisseur de tuiles
 (adresse à changer dans `public/app.js` et dans la CSP de `server.js`).
+
+## Licence
+
+[AGPL-3.0](LICENSE) : tu peux reprendre et modifier ce code, à condition de partager tes modifications sous la même licence, y compris pour un site en ligne.
